@@ -106,7 +106,7 @@ final class Sparx128TurboEncrypterTest extends TestCase
         for ($i = 0; $i < 1000; $i++) {
             try {
                 $encrypter->decrypt(\random_bytes(\random_int(1, 100)));
-            } catch (IdDecodeException|IdDecryptException $e) {
+            } catch (IdDecodeException|IdDecryptException|IdBadSignException $e) {
                 $counter++;
             }
         }

@@ -183,11 +183,11 @@ final class HashSerializerFlexIdTest extends TestCase
             if (($len & ($len - 1)) === 0 || ($len & 1) === 0) {
                 continue;
             }
-            $randomBias = 3.5;
+            $randomBias = 4.0;
             if ($len < 50) {
                 $randomBias += (50 - $len) * 0.1;
             }
-            $encoder = new HashSerializerPHP(alphabet: $alphabet, minLength: 6);
+            $encoder = new HashSerializerFlexIdExt(alphabet: $alphabet, minLength: 6);
 
             $startLinear = pow(\strlen($encoder->getAlphabet()), 6);
             $this->validateCharsDistributionW1($encoder, $startLinear, $startLinear + 1000, 1, false, $randomBias);

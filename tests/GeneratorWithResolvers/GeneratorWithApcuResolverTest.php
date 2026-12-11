@@ -48,7 +48,7 @@ final class GeneratorWithApcuResolverTest extends TestCase
 
     public function testWorkersOverflow(): void
     {
-        $resolver = new ApcuTimestepWorkerResolver(workersBits: 10, sequenceBits: 0, groupsBits: 18, resolveWorkerTrials: 1);
+        $resolver = new ApcuTimestepWorkerResolver(workersBits: 5, sequenceBits: 0, groupsBits: 18, resolveWorkerTrials: 1);
         $generator = new FlexIdGenerator(workerResolver: $resolver);
         $total = 1500;
 
