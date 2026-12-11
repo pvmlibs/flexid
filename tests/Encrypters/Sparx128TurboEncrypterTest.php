@@ -51,7 +51,6 @@ final class Sparx128TurboEncrypterTest extends TestCase
 
         $this::assertSame($decryptedNoAD, $decryptedWithAD);
         $this::assertSame(100, $decryptedNoAD);
-        $this::assertSame(100, $decryptedWithAD);
 
         $this::assertSame(22, $encrypter->maxOutputLength());
 

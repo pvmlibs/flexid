@@ -31,7 +31,7 @@
     "phpstan/phpstan-phpunit": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
     "phpunit/phpunit": "^10.0.0",
-    "predis/predis": "^2.0",
+    "predis/predis": "^3.0",
     "spaze/phpstan-disallowed-calls": "^4.2"
   },
   "config": {
@@ -63,6 +63,9 @@
       "vendor/bin/php-cs-fixer check",
       "php -d memory_limit=400M -d pcov.enabled=0 vendor/bin/phpstan",
       "vendor/bin/phpunit --display-incomplete --display-skipped --display-deprecations --display-errors --display-notices --display-warnings --no-coverage"
+    ],
+    "workflow_check": [
+      "zizmor .github/workflows/*"
     ]
   }
 }

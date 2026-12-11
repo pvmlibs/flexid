@@ -5,16 +5,21 @@ on:
   push:
     branches:
       - master
+
+permissions: {}
+
 jobs:
   phptests:
     runs-on: ${{ matrix.operating-system }}
+    permissions:
+      contents: read
     strategy:
       matrix:
         operating-system: [ 'ubuntu-latest' ]
-        php-versions: [ '8.2', '8.3', '8.4', '8.5' ]
+        php-versions: [ '8.2', '8.3', '8.4', '8.5', '8.6' ]
     services:
       redis:
-        image: redis
+        image: valkey/valkey:9.2.2-alpine
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 10s
@@ -24,10 +29,12 @@ jobs:
           - 6379:6379
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40
         with:
           php-version: ${{ matrix.php-versions }}
           tools: composer:v2

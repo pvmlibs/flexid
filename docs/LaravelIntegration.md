@@ -129,7 +129,7 @@ abstract class EncryptedIdAbstract implements Castable, \JsonSerializable
 
 3. Create classes for each id type extending base class, best for each primary key in models:
 ```php
-class IdTypeFoo extends BaseIncrementIdType1
+class IdTypeFoo extends EncryptedIdAbstract
 {
     // use HasDistributedOffset trait when encrypting autoincrement id, it will distribute it on negative int range, 
     // so encrypted output will be different for the same integer id with different id types (unique idUniqueTypeName).

@@ -211,6 +211,7 @@ abstract class IdBaseHandler {
         static $class = null;
         $class ??= [
             // adjust for your needs, add another classes for e.g. key rotation
+            // but more classes are not recommended for long-term public id - collision risk
             new \Pvmlibs\FlexId\IdHandlers\EncodedId(serializer: new \Pvmlibs\FlexId\Serializers\HashSerializer()),
         ];
         return $class;
@@ -226,7 +227,7 @@ abstract class IdBaseHandler {
 class IdVO extends IdBaseHandler {
     protected static function idUniqueTypeName(): string
     {
-        return 'foo';
+        return 'foo'; // unique name per id type for validation
     }
 }
 

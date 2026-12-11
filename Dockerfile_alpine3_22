@@ -4,6 +4,7 @@ ARG DOCKER_USER=phpuser
 ARG PHP_VERSION
 
 RUN apk add --update \
+    tini \
     "php$PHP_VERSION" \
     "php$PHP_VERSION"-pecl-redis \
     "php$PHP_VERSION"-dom \
@@ -37,7 +38,7 @@ RUN apk add --update \
     chown $DOCKER_USER:$DOCKER_USER /usr/local/bin/pie && \
     mkdir -p /var/www && \
     chown -R $DOCKER_USER:$DOCKER_USER /var/www && \
-    ln -s /usr/bin/php$PHP_VERSION /usr/bin/php || true
+    (ln -s /usr/bin/php$PHP_VERSION /usr/bin/php || true)
 
 RUN echo -e "apc.enabled=1\napc.enable_cli=1\nopcache.enable=1\nopcache.enable_cli=1\nopcache.jit=off" >> /etc/"php$PHP_VERSION"/php.ini
 

@@ -50,7 +50,6 @@ final class ChaCha20EncrypterTest extends TestCase
 
         $this::assertSame($decryptedNoAD, $decryptedWithAD);
         $this::assertSame(100, $decryptedNoAD);
-        $this::assertSame(100, $decryptedWithAD);
 
         if ($useBase64) {
             $this::assertSame(64, $encrypter->maxOutputLength());

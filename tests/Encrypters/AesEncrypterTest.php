@@ -154,7 +154,6 @@ final class AesEncrypterTest extends TestCase
 
         $this::assertSame($decryptedNoAD, $decryptedWithAD);
         $this::assertSame(100, $decryptedNoAD);
-        $this::assertSame(100, $decryptedWithAD);
 
         $this::assertSame($serializer->getMaxEncodedLength() * 2, $encrypter->maxOutputLength());
 

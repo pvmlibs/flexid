@@ -369,7 +369,7 @@ class FlexIdGenerator implements IdGeneratorContract
         $timestamp = $timestamp >> $this->resolverIdConfiguration->timestampBitshift;
         $timestamp *= 1_000;
 
-        if ($timestamp < 0 || \is_float($timestamp)) {
+        if ($timestamp < 0 || \is_float($timestamp)) { // @phpstan-ignore function.impossibleType ($timestamp can overflow)
             throw new \InvalidArgumentException("Date id beyond generator time offset ({$this->getTimestampOffsetDate()})");
         }
 

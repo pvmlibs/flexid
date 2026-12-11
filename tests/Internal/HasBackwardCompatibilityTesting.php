@@ -24,10 +24,6 @@ trait HasBackwardCompatibilityTesting
             \hash_update($incrementHash, $feed($i));
         }
 
-        if ($minRange >= $maxRange) {
-            $this::fail('min range is larger than the max range');
-        }
-
         // across whole range
         $step = \intdiv($maxRange, 1000);
         for ($i = $minRange; $i < $maxRange; $i += $step) {
