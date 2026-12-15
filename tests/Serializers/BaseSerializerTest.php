@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Serializers;
+namespace Tests\Serializers;
 
 use PHPUnit\Framework\TestCase;
 use Pvmlibs\FlexId\Serializers\BaseSerializer;

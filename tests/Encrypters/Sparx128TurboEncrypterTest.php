@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Encrypters;
+namespace Tests\Encrypters;
 
 use PHPUnit\Framework\TestCase;
 use Pvmlibs\FlexId\Encrypters\Sparx128Encrypter;
@@ -14,7 +14,6 @@ use Pvmlibs\FlexId\HMAC\SiphashHMAC;
 use Pvmlibs\FlexId\Serializers\BaseSerializer;
 use Pvmlibs\FlexId\Tools\Alphabets;
 use Pvmlibs\FlexId\Tools\KeyGen;
-use Tests\Encrypters\HasEncrypterTesting;
 use Tests\Internal\HasBackwardCompatibilityTesting;
 use Tests\Internal\HasCharDistributionTesting;
 
@@ -64,6 +63,44 @@ final class Sparx128TurboEncrypterTest extends TestCase
         $encrypter = new Sparx128TurboEncrypter(base64secret: $key, fixedLength: true);
         for ($i = 0; $i < 1000; $i++) {
             $this::assertSame($encrypter->maxOutputLength(), \strlen($encrypter->encrypt($i)));
+        }
+    }
+
+    public function testEncryptDecryptWithUuidFormatNoFixedLength(): void
+    {
+        $key = KeyGen::generate();
+        $this::expectException(\InvalidArgumentException::class);
+        new Sparx128TurboEncrypter(base64secret: $key, fixedLength: false, formatUuid: true);
+    }
+
+    public function testEncryptDecryptWithUuidFormatNoHexAlphabet(): void
+    {
+        $key = KeyGen::generate();
+        $this::expectException(\InvalidArgumentException::class);
+        new Sparx128TurboEncrypter(base64secret: $key, alphabet: 'qwertyuioasdfghj', fixedLength: true, formatUuid: true);
+    }
+
+    public function testEncryptDecryptWithUuidFormatWrongLengthAlphabet(): void
+    {
+        $key = KeyGen::generate();
+        $this::expectException(\InvalidArgumentException::class);
+        new Sparx128TurboEncrypter(base64secret: $key, fixedLength: true, formatUuid: true);
+    }
+
+    public function testUuidFormat(): void
+    {
+        $key = KeyGen::generate();
+        $encrypter = new Sparx128TurboEncrypter(base64secret: $key, alphabet: '0123456789abcdef', fixedLength: true, formatUuid: true);
+        $encrypted = [];
+        $this->runBatchWithAd($encrypter, $encrypted);
+
+        for ($i = 0; $i < 100; $i++) {
+            $this::assertSame($encrypter->maxOutputLength(), \strlen($encrypted = $encrypter->encrypt($i)));
+            $this::assertSame(
+                1,
+                preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/', $encrypted),
+                'Encrypted id should have uuid format',
+            );
         }
     }
 
@@ -161,8 +198,8 @@ final class Sparx128TurboEncrypterTest extends TestCase
         $hmac = new SiphashHMAC($key);
         $encrypterDefault = new Sparx128Encrypter(base64secret: $key, hmac: $hmac, serializer: new BaseSerializer());
 
-        $incrementHashTurbo = hash_init('sha256');
-        $incrementHashDefault = hash_init('sha256');
+        $incrementHashTurbo = \hash_init('sha256');
+        $incrementHashDefault = \hash_init('sha256');
 
         // across whole range
         $step = \intdiv(PHP_INT_MAX, 1000);
@@ -183,8 +220,30 @@ final class Sparx128TurboEncrypterTest extends TestCase
         $hmac = new SiphashHMAC($key);
         $encrypterDefault = new Sparx128Encrypter(base64secret: $key, hmac: $hmac, serializer: new BaseSerializer(fixedLength: true));
 
-        $incrementHashTurbo = hash_init('sha256');
-        $incrementHashDefault = hash_init('sha256');
+        $incrementHashTurbo = \hash_init('sha256');
+        $incrementHashDefault = \hash_init('sha256');
+
+        // across whole range
+        $step = \intdiv(PHP_INT_MAX, 1000);
+        for ($i = 1; $i < PHP_INT_MAX; $i += $step) {
+            \hash_update($incrementHashDefault, $encrypterDefault->encrypt($i));
+            \hash_update($incrementHashTurbo, $encrypterTurbo->encrypt($i));
+            \hash_update($incrementHashDefault, $encrypterDefault->encrypt(-$i));
+            \hash_update($incrementHashTurbo, $encrypterTurbo->encrypt(-$i));
+        }
+
+        $this::assertSame(\hash_final($incrementHashDefault), \hash_final($incrementHashTurbo));
+    }
+
+    public function testInteroperabilityWithSparx128EncrypterUuidFormat(): void
+    {
+        $key = 'HtPA2DA8cy2gRUC4h+tKnKIjUt5xuLJzkmKc3MtwZpc=';
+        $encrypterTurbo = new Sparx128TurboEncrypter(base64secret: $key, alphabet: '0123456789abcdef', fixedLength: true, formatUuid: true);
+        $hmac = new SiphashHMAC($key);
+        $encrypterDefault = new Sparx128Encrypter(base64secret: $key, hmac: $hmac, serializer: new BaseSerializer(alphabet: '0123456789abcdef', fixedLength: true), formatUuid: true);
+
+        $incrementHashTurbo = \hash_init('sha256');
+        $incrementHashDefault = \hash_init('sha256');
 
         // across whole range
         $step = \intdiv(PHP_INT_MAX, 1000);

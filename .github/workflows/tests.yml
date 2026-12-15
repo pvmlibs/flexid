@@ -42,6 +42,9 @@ jobs:
           extensions: redis, pcntl, apcu, bcmath, openssl
           ini-values: apc.enabled=1, apc.enable_cli=1
 
+      - name: Install flexid_utils
+        run: sudo pie install --no-interaction pvmlibs/flexid_utils
+
       - name: Install dependencies
         run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
 

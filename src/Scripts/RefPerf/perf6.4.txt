@@ -1,0 +1,96 @@
+PHP: 80513, opcache: OFF, jit: OFF, Extensions: sodium, bcmath, gmp, openssl
+
+Encode 100 ids
+CustomSerializer encode                                     0.071 ms
+BaseSerializer encode                                       0.043 ms
+HashSerializer encode                                       0.088 ms
+HexSerializer encode                                        0.013 ms
+Base64Serializer encode                                     0.025 ms
+
+Encrypt + sign 100 ids
+Sparx64Encrypter 128-bit key, 64-bit sign siphash-2-4       0.503 ms
+Sparx128Encrypter 256-bit key, 64-bit sign siphash-2-4      1.402 ms
+AesEncrypter 256-bit key, 64-bit sign siphash-2-4           0.298 ms
+XChaCha20Encrypter 256-bit key, 128-bit sign Poly1305       0.107 ms
+
+Test with 10k operations:
+FlexIdGenerator with StaticWorkerResolver                3,838,088 ops/s
+FlexIdGenerator with RandomWorkerResolver                2,058,531 ops/s
+BaseSerializer serialize                                 2,290,153 ops/s
+BaseSerializer deserialize                               1,852,634 ops/s
+CustomSerializer serialize                               1,116,517 ops/s
+CustomSerializer deserialize                             1,195,771 ops/s
+HashSerializer serialize                                 1,264,608 ops/s
+HashSerializer deserialize                               1,249,172 ops/s
+HexSerializer serialize                                  8,285,471 ops/s
+HexSerializer deserialize                                5,839,116 ops/s
+Base64Serializer serialize                               3,817,069 ops/s
+Base64Serializer deserialize                             4,385,428 ops/s
+Sparx64Encrypter encrypt                                 257,260 ops/s
+Sparx64Encrypter decrypt                                 271,692 ops/s
+Sparx64Encrypter encrypt (+sign siphash-2-4)             211,756 ops/s
+Sparx64Encrypter decrypt (+sign siphash-2-4)             207,703 ops/s
+Sparx128Encrypter encrypt (+sign siphash-2-4)            69,889 ops/s
+Sparx128Encrypter decrypt (+sign siphash-2-4)            69,672 ops/s
+Sparx128Encrypter UUID encrypt (+sign siphash-2-4)       68,168 ops/s
+Sparx128Encrypter UUID decrypt (+sign siphash-2-4)       67,569 ops/s
+AesEncrypter encrypt (+sign siphash-2-4)                 385,267 ops/s
+AesEncrypter decrypt (+sign siphash-2-4)                 324,494 ops/s
+XChaCha20Encrypter encrypt (+sign Poly1305)              1,096,090 ops/s
+XChaCha20Encrypter decrypt (+sign Poly1305)              1,161,242 ops/s
+Signer (BaseSerializer) sign siphash-2-4                 1,161,235 ops/s
+Signer (BaseSerializer) verify siphash-2-4               988,907 ops/s
+SiphashHMAC sign                                         3,651,878 ops/s
+Blake2HMACSodiumExt sign                                 1,493,445 ops/s
+Sha256HMAC sign                                          921,004 ops/s
+PHP: 80513, opcache: OFF, jit: OFF, Extensions: sodium, bcmath, gmp, openssl, flexid_utils
+
+Encode 100 ids
+CustomSerializer encode                                     0.016 ms
+BaseSerializer encode                                       0.013 ms
+HashSerializer encode                                       0.015 ms
+HexSerializer encode                                        0.013 ms
+Base64Serializer encode                                     0.022 ms
+
+Encrypt + sign 100 ids
+Sparx64Encrypter 128-bit key, 64-bit sign siphash-2-4       0.064 ms
+Sparx128Encrypter 256-bit key, 64-bit sign siphash-2-4      0.066 ms
+Sparx128TurboEncrypter 256-bit key, 64-bit sign siphash-2-4 0.036 ms
+AesEncrypter 256-bit key, 64-bit sign siphash-2-4           0.193 ms
+XChaCha20Encrypter 256-bit key, 128-bit sign Poly1305       0.103 ms
+
+Test with 10k operations:
+FlexIdGenerator with StaticWorkerResolver                3,855,640 ops/s
+FlexIdGenerator with RandomWorkerResolver                2,071,906 ops/s
+BaseSerializer serialize                                 7,956,950 ops/s
+BaseSerializer deserialize                               8,841,553 ops/s
+CustomSerializer serialize                               7,318,694 ops/s
+CustomSerializer deserialize                             8,639,682 ops/s
+HashSerializer serialize                                 6,784,946 ops/s
+HashSerializer deserialize                               7,021,831 ops/s
+HexSerializer serialize                                  8,220,176 ops/s
+HexSerializer deserialize                                5,960,349 ops/s
+Base64Serializer serialize                               5,112,673 ops/s
+Base64Serializer deserialize                             4,292,807 ops/s
+Sparx64Encrypter encrypt                                 4,052,435 ops/s
+Sparx64Encrypter decrypt                                 4,018,986 ops/s
+Sparx64Encrypter encrypt (+sign siphash-2-4)             1,753,232 ops/s
+Sparx64Encrypter decrypt (+sign siphash-2-4)             1,396,619 ops/s
+Sparx128Encrypter encrypt (+sign siphash-2-4)            1,578,512 ops/s
+Sparx128Encrypter decrypt (+sign siphash-2-4)            1,219,456 ops/s
+Sparx128Encrypter UUID encrypt (+sign siphash-2-4)       1,155,642 ops/s
+Sparx128Encrypter UUID decrypt (+sign siphash-2-4)       1,257,876 ops/s
+Sparx128TurboEncrypter encrypt (+sign siphash-2-4)       2,823,495 ops/s
+Sparx128TurboEncrypter decrypt (+sign siphash-2-4)       2,294,316 ops/s
+Sparx128TurboEncrypter UUID encrypt (+sign siphash-2-4)  2,669,340 ops/s
+Sparx128TurboEncrypter UUID decrypt (+sign siphash-2-4)  2,165,861 ops/s
+AesEncrypter encrypt (+sign siphash-2-4)                 617,652 ops/s
+AesEncrypter decrypt (+sign siphash-2-4)                 585,046 ops/s
+XChaCha20Encrypter encrypt (+sign Poly1305)              1,129,814 ops/s
+XChaCha20Encrypter decrypt (+sign Poly1305)              1,168,685 ops/s
+Signer (BaseSerializer) sign siphash-2-4                 2,613,087 ops/s
+Signer (BaseSerializer) verify siphash-2-4               1,939,798 ops/s
+SiphashHMAC sign                                         6,462,391 ops/s
+Blake3HMACFlexIdExt sign                                 5,130,199 ops/s
+Blake2HMACSodiumExt sign                                 1,525,294 ops/s
+Sha256HMAC sign                                          932,471 ops/s

@@ -31,7 +31,8 @@ class AesEncrypter extends Generic128EncrypterWithMac
         HMACContract $hmac,
         SerializerContract $serializer,
         string $separator = '.',
+        bool $formatUuid = false,
     ) {
-        parent::__construct(new AesCipher($base64secret), $hmac, $serializer, $separator);
+        parent::__construct(new AesCipher($base64secret), $hmac, $serializer, $separator, $formatUuid);
     }
 }

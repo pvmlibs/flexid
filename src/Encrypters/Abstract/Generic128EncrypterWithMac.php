@@ -21,6 +21,7 @@ class Generic128EncrypterWithMac implements EncrypterWithMacContract
         private HMACContract $hmac,
         private SerializerContract $serializer,
         private string $separator = '.',
+        private bool $formatUuid = false,
     ) {
         $this->fixedLength = $this->serializer->isFixedLength();
 
@@ -33,7 +34,15 @@ class Generic128EncrypterWithMac implements EncrypterWithMacContract
                 throw new \InvalidArgumentException(\sprintf('Signer serializer cannot include separator char %s in alphabet', $this->separator));
             }
         }
-        $this->maxOutputChars = $this->serializer->getMaxEncodedLength() * 2;
+
+        if ($formatUuid) {
+            if ($this->fixedLength === false || $this->serializer->getMaxEncodedLength() !== 16 || preg_match('/\A[0-9a-fA-F]{16}\z/', $this->serializer->getAlphabet()) !== 1) {
+                throw new \InvalidArgumentException(\sprintf('Uuid format only works with fixed length, 16 characters (lowercase hex) alphabets'));
+            }
+            $this->maxOutputChars = 36;
+        } else {
+            $this->maxOutputChars = $this->serializer->getMaxEncodedLength() * 2;
+        }
 
         $this->hmac->setup(output64bitWords: 1);
     }
@@ -51,7 +60,18 @@ class Generic128EncrypterWithMac implements EncrypterWithMacContract
             $part1 .= $this->separator;
         }
 
-        return $part1 . $part2;
+        if ($this->formatUuid === false) {
+            return $part1 . $part2;
+        }
+
+        return sprintf(
+            '%s-%s-%s-%s-%s',
+            substr($part1, 0, 8),
+            substr($part1, 8, 4),
+            substr($part1, 12, 4),
+            substr($part2, 0, 4),
+            substr($part2, 4, 12),
+        );
     }
 
     public function decrypt(string $id, string $additionalData = ''): int
@@ -60,7 +80,12 @@ class Generic128EncrypterWithMac implements EncrypterWithMacContract
         $maxPartLength = $this->serializer->getMaxEncodedLength();
 
         if ($this->fixedLength) {
-            if ($idEncodedLength !== $this->maxOutputChars) {
+            if ($this->formatUuid) {
+                $id = str_replace('-', '', $id);
+                if (\strlen($id) !== 32) {
+                    throw new IdDecodeException('Wrong input');
+                }
+            } elseif ($idEncodedLength !== $this->maxOutputChars) {
                 throw new IdDecodeException('Wrong input length');
             }
             $idEncodedPart1 = \substr($id, 0, $maxPartLength);

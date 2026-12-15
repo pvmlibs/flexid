@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Handlers;
+namespace Tests\Handlers;
 
 use PHPUnit\Framework\TestCase;
 use Pvmlibs\FlexId\Encrypters\AesEncrypter;

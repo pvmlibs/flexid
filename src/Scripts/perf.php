@@ -24,6 +24,7 @@ $generatorStatic = new FlexIdGenerator(workerResolver: $resolverStatic);
 $generatorRandom = new FlexIdGenerator(workerResolver: $resolverRandom);
 
 $baseSerializer = new BaseSerializer(Alphabets::BASE64_ALPHABET);
+$base16Serializer = new BaseSerializer(alphabet: '0123456789abcdef', fixedLength: true);
 $hexSerializer = new HexSerializer();
 $base64Serializer = new Base64Serializer();
 $hashSerializer = new HashSerializer();
@@ -60,6 +61,13 @@ $encrypterSparx128 = new Pvmlibs\FlexId\Encrypters\Sparx128Encrypter(
     base64secret: $key32bit,
     hmac: $hmac,
     serializer: $baseSerializer,
+);
+
+$encrypterSparx128Uuid = new Pvmlibs\FlexId\Encrypters\Sparx128Encrypter(
+    base64secret: $key32bit,
+    hmac: $hmac,
+    serializer: $base16Serializer,
+    formatUuid: true,
 );
 
 $total = 10000;
@@ -192,7 +200,7 @@ function bench(Closure $closure, string $className, string $note = ''): SplFixed
     }
 
     $end = hrtime(true);
-    $output = str_pad(end($class) . " {$note}", 50) . number_format($total / (($end - $start) / 1e9)) . " ops/s\n";
+    $output = str_pad(end($class) . " {$note}", 57) . number_format($total / (($end - $start) / 1e9)) . " ops/s\n";
     echo $output;
     $resultOutput .= $output;
 
@@ -230,10 +238,17 @@ bench(fn (int $index) => $encrypterSparx64->decrypt($signer->getIdFromSigned((st
 $encryptedIds = bench(fn (int $index) => $encrypterSparx128->encrypt((int) $fullRangeRands[$index]), $encrypterSparx128::class, "encrypt (+sign {$defHashAlgo})");
 bench(fn (int $index) => $encrypterSparx128->decrypt((string) $encryptedIds[$index]), $encrypterSparx128::class, "decrypt (+sign {$defHashAlgo})");
 
+$encryptedIds = bench(fn (int $index) => $encrypterSparx128Uuid->encrypt((int) $fullRangeRands[$index]), $encrypterSparx128Uuid::class . ' UUID', "encrypt (+sign {$defHashAlgo})");
+bench(fn (int $index) => $encrypterSparx128Uuid->decrypt((string) $encryptedIds[$index]), $encrypterSparx128Uuid::class . ' UUID', "decrypt (+sign {$defHashAlgo})");
+
 if (extension_loaded('flexid_utils')) {
     $encrypterSparx128Turbo = new Pvmlibs\FlexId\Encrypters\Sparx128TurboEncrypter($key32bit);
     $encryptedIds = bench(fn (int $index) => $encrypterSparx128Turbo->encrypt((int) $fullRangeRands[$index]), $encrypterSparx128Turbo::class, 'encrypt (+sign siphash-2-4)');
     bench(fn (int $index) => $encrypterSparx128Turbo->decrypt((string) $encryptedIds[$index]), $encrypterSparx128Turbo::class, 'decrypt (+sign siphash-2-4)');
+
+    $encrypterSparx128Turbo = new Pvmlibs\FlexId\Encrypters\Sparx128TurboEncrypter(base64secret: $key32bit, alphabet: '0123456789abcdef', fixedLength: true, formatUuid: true);
+    $encryptedIds = bench(fn (int $index) => $encrypterSparx128Turbo->encrypt((int) $fullRangeRands[$index]), $encrypterSparx128Turbo::class . ' UUID', 'encrypt (+sign siphash-2-4)');
+    bench(fn (int $index) => $encrypterSparx128Turbo->decrypt((string) $encryptedIds[$index]), $encrypterSparx128Turbo::class . ' UUID', 'decrypt (+sign siphash-2-4)');
 }
 
 if (extension_loaded('openssl')) {

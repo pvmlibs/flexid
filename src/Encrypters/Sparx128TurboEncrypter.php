@@ -41,6 +41,7 @@ class Sparx128TurboEncrypter implements EncrypterWithMacContract
         #[\SensitiveParameter]
         string $hkdfSalt = '',
         bool $fixedLength = false,
+        bool $formatUuid = false,
     ) {
         // @codeCoverageIgnoreStart
         if (\extension_loaded('flexid_utils') === false) {
@@ -62,12 +63,20 @@ class Sparx128TurboEncrypter implements EncrypterWithMacContract
 
         try {
             $this->cipher = new \FlexId\Sparx128($decodedSecret);
-            $this->encoder = new \FlexId\Encoder($alphabet, $separator, $fixedLength);
+            $this->encoder = new \FlexId\Encoder($alphabet, $separator, $fixedLength, $formatUuid);
             $this->hmac = new \FlexId\Siphash($derivedKey);
         } catch (\ValueError $ex) {
             throw new \InvalidArgumentException($ex->getMessage());
         }
-        $this->maxOutputChars = $this->encoder->getMaxEncodedLength() * 2;
+
+        if ($formatUuid) {
+            if ($fixedLength === false || $this->encoder->getMaxEncodedLength() !== 16 || \preg_match('/\A[0-9a-fA-F]{16}\z/', $alphabet) !== 1) {
+                throw new \InvalidArgumentException(\sprintf('Uuid format only works with fixed length, 16 characters (lowercase hex) alphabets'));
+            }
+            $this->maxOutputChars = 36;
+        } else {
+            $this->maxOutputChars = $this->encoder->getMaxEncodedLength() * 2;
+        }
     }
 
     public function encrypt(int $id, string $additionalData = ''): string

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace HMAC;
+namespace Tests\HMAC;
 
 use PHPUnit\Framework\TestCase;
 use Pvmlibs\FlexId\HMAC\Sha256HMAC;

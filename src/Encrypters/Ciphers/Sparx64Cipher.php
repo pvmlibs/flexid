@@ -13,7 +13,7 @@ use Pvmlibs\FlexId\Contracts\Cipher64Contract;
  * - for the same data (input id, additionalData, secret) it will produce the same output
  * - when decrypting tampered output or with different key, it will produce some permutated data.
  *
- * See more https://www.cryptolux.org/index.php/SPARX
+ * Cipher reference: https://eprint.iacr.org/2016/984.pdf
  */
 class Sparx64Cipher implements Cipher64Contract
 {

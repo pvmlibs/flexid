@@ -37,6 +37,7 @@ class Sparx128Encrypter extends Generic128EncrypterWithMac
         SerializerContract $serializer,
         bool $forcePHPImplementation = false,
         string $separator = '.',
+        bool $formatUuid = false,
     ) {
         // @codeCoverageIgnoreStart
         if (\extension_loaded('flexid_utils') === false || $forcePHPImplementation) {
@@ -45,6 +46,6 @@ class Sparx128Encrypter extends Generic128EncrypterWithMac
             $cipher = new Sparx128CipherFlexIdExt($base64secret);
         }
         // @codeCoverageIgnoreEnd
-        parent::__construct($cipher, $hmac, $serializer, $separator);
+        parent::__construct($cipher, $hmac, $serializer, $separator, $formatUuid);
     }
 }

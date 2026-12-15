@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Serializers;
+namespace Tests\Serializers;
 
 use PHPUnit\Framework\TestCase;
 use Pvmlibs\FlexId\Exceptions\IdDecodeException;
 use Pvmlibs\FlexId\Serializers\HexSerializer;
 use Tests\Internal\HasBackwardCompatibilityTesting;
 use Tests\Internal\HasCharDistributionTesting;
-use Tests\Serializers\HasSerializerTesting;
 
 /**
  * @internal

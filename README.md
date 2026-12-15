@@ -7,7 +7,7 @@ Features:
 - Generate unique ID on one or multiple nodes/processes. Workers management is included for efficient ID pool usage
 - generated ID lifespan ranges from 292 to 292271 years
 - Encode integer ID for shorter strings/obfuscate it with custom alphabet e.g. xzRYLSKxJH
-- Encrypt integer ID when need to publish it and want to safely hide the real value
+- Encrypt integer ID when need to publish it and want to safely hide the real value. Public ID can be also exported to UUID
 - Sign ID for integrity and authenticity, preventing tampering, enumeration and misuse (so e.g. user id cannot be used as invoice id)
 - generate short, unpredictable strings from id
 - superfast, see [Benchmarks](docs/Benchmarks.md)
@@ -17,7 +17,7 @@ Included tools (serializers, encrypters, signers) can also work with external ID
 They try to solve common problem with exposing internal ID from database with public interfaces. Usually applications
 use something like uuidv4/uuidv7/other random id which have impact on DB performance, memory usage and could also reveal
 information on id creation date (uuidv7).
-Now we can have performant integer ID in database and transform it to/from application on the fly, without storing
+Now we can have performant integer ID in database and transform it to/from public ID on the fly, without storing
 transformed id and have additional protection for e.g. insecure direct object reference (IDOR) vulnerabilities.
 When id are signed, we can validate them even before touching database.
 
@@ -117,7 +117,10 @@ Some general guidance:
    signers should also be singletons.
 2. When sending to JavaScript, 64-bit id needs to be cast to string (JS does not handle 64-bit int), use serializer output.
 3. All serializers uses alphabets to encode number to string. There are some predefined alphabets in Alphabets class,
-   e.g. without vowels to prevent building random words. Encoded string length also depends on alphabet length. 
+   e.g. without vowels to prevent building random words. Encoded string length also depends on alphabet length.
+4. When encrypting ID, there is possibility to transform public ID to UUID format (e.g. for optimize index space with
+   native uuid column in DB - 16 bytes instead of >=22 as text). Works for Sparx128* and AesEncrypter, hex alphabet and
+   fixedLength option is required.
 
 Generate ID:
 ```php
@@ -183,6 +186,14 @@ $encrypterTurbo = new \Pvmlibs\FlexId\Encrypters\Sparx128TurboEncrypter(
 );
 $encrypterTurbo->encrypt(123456); // zLF5bd5P42sppyEyVgGsi9
 
+// encrypt to UUID
+$encrypterTurbo = new \Pvmlibs\FlexId\Encrypters\Sparx128TurboEncrypter(
+    base64secret: $secret,
+    alphabet: '0123456789abcdef',
+    fixedLength: true,
+    formatUuid: true
+);
+$encrypterTurbo->encrypt(123456);// 70b0b6c7-8032-7a2b-0335-35f881847c7d
 ```
 
 Sign ID directly. Signer can be also used to sign any ID (as string):

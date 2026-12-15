@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Encrypters\Ciphers;
+namespace Tests\Encrypters\Ciphers;
 
 use PHPUnit\Framework\TestCase;
 use Pvmlibs\FlexId\Encrypters\Ciphers\Sparx64CipherFlexIdExt;
 use Pvmlibs\FlexId\Tools\KeyGen;
-use Tests\Encrypters\Ciphers\HasCipher64Testing;
 
 /**
  * @internal
