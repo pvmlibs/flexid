@@ -10,7 +10,7 @@
 /Dockerfile_alpine3_19 export-ignore
 /Dockerfile_alpine3_22 export-ignore
 /Dockerfile_alpine3_25 export-ignore
-/Dockerfile_alpine3_edge export-ignore
+/Dockerfile_alpine_edge export-ignore
 /perf.sh export-ignore
 /phpunit.xml export-ignore
 /test_all.sh export-ignore

@@ -160,11 +160,12 @@ final class GeneratorTest extends TestCase
 
     public function testNewWorkerOnSequenceOverflow(): void
     {
-        $workerBits = 10;
+        // total 28 bits gives ~268ms timestep, enough for test performance jitter sometimes resulting with fail
+        $workerBits = 14;
         $groupBits = 12;
         $sequenceBits = 1;
         $groupId = 1;
-        $workerTimeoutMs = 10;
+        $workerTimeoutMs = 400;
         $initialWorkerId = 5;
         $afterWorkerId = 6;
 
