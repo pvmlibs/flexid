@@ -70,7 +70,7 @@ class Sparx128TurboEncrypter implements EncrypterWithMacContract
         }
 
         if ($formatUuid) {
-            if ($fixedLength === false || $this->encoder->getMaxEncodedLength() !== 16 || \preg_match('/\A[0-9a-fA-F]{16}\z/', $alphabet) !== 1) {
+            if ($fixedLength === false || \preg_match('/\A[0-9a-f]{16}\z/', $alphabet) !== 1) {
                 throw new \InvalidArgumentException(\sprintf('Uuid format only works with fixed length, 16 characters (lowercase hex) alphabets'));
             }
             $this->maxOutputChars = 36;

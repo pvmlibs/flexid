@@ -36,7 +36,7 @@ class Generic128EncrypterWithMac implements EncrypterWithMacContract
         }
 
         if ($formatUuid) {
-            if ($this->fixedLength === false || $this->serializer->getMaxEncodedLength() !== 16 || preg_match('/\A[0-9a-fA-F]{16}\z/', $this->serializer->getAlphabet()) !== 1) {
+            if ($this->fixedLength === false || preg_match('/\A[0-9a-f]{16}\z/', $this->serializer->getAlphabet()) !== 1) {
                 throw new \InvalidArgumentException(\sprintf('Uuid format only works with fixed length, 16 characters (lowercase hex) alphabets'));
             }
             $this->maxOutputChars = 36;
