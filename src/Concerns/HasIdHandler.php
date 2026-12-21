@@ -23,6 +23,16 @@ trait HasIdHandler
         }
     }
 
+    /**
+     * Create new instance with generated id.
+     *
+     * @throws \RuntimeException when generator is not available
+     */
+    public static function generate(): self
+    {
+        return new static(static::getIdHandler()[0]->generateId());
+    }
+
     final public static function fromPublicId(string $publicId): static
     {
         $internalId = $exception = null;

@@ -13,6 +13,9 @@ use Pvmlibs\FlexId\Exceptions\IdVerifySignException;
 
 interface IdHandlerContract
 {
+    /**
+     * @throws \RuntimeException
+     */
     public function generateId(): int;
 
     /**

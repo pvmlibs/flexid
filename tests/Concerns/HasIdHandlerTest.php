@@ -27,6 +27,7 @@ final class HasIdHandlerTest extends TestCase
             }
         };
         $this->validateHandlerClasses($baseClassFoo, $baseClassBar);
+        $this::assertGreaterThan(1, $baseClassFoo(1)::generate()->getInternalId());
     }
 
     public function testEncryptedIdWithSigner(): void
@@ -48,6 +49,8 @@ final class HasIdHandlerTest extends TestCase
             }
         };
         $this->validateHandlerClasses($baseClassFoo, $baseClassBar);
+        $this::expectException(\RuntimeException::class); // generator is not set
+        $baseClassFoo(1)::generate();
     }
 
     /**

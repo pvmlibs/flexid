@@ -29,6 +29,8 @@ class Sparx128TurboEncrypter implements EncrypterWithMacContract
      * @param string $hkdfSalt     base64 encoded salt for HKDF
      * @param bool   $fixedLength  should output be always fixed length (max for given alphabet length).
      *                             If true then separator is not used.
+     * @param bool   $formatUuid   If true and $fixedLength then encrypt output is formatted as UUID. It will not follow
+     *                             any specific version though (0-f is possible).
      *
      * @throws \InvalidArgumentException
      */

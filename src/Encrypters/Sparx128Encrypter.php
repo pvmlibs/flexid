@@ -15,7 +15,7 @@ use Pvmlibs\FlexId\Exceptions\IdDecodeException;
 /**
  * Encrypts/decrypts id and serializes using Sparx128. It operates on 128-bit block with 256-bit key, produces 128-bit output.
  * 64 bits of plaintext will be used on MAC.
- * Depending on used serializer, max output length will be ~22-32 chars.
+ * Depending on used serializer, max output length will be ~22-32 chars (36 for UUID).
  * It doesn't require any php extensions, but will try using FlexId extension if available for much better performance.
  * Notes:
  * - for the same data (input id, additionalData, secret) it will produce the same output
@@ -27,8 +27,13 @@ use Pvmlibs\FlexId\Exceptions\IdDecodeException;
 class Sparx128Encrypter extends Generic128EncrypterWithMac
 {
     /**
-     * @param string $separator character used to separate two 64-bit parts of serialized data. It is used only when
-     *                          encoded parts are shorter than max serialized length and $serializer->isFixedLength() is false.
+     * @param string             $base64secret 32-bit secret in base64 encoding. It will be also used for MAC, using HKDF.
+     * @param HMACContract       $hmac         algorithm for signing
+     * @param SerializerContract $serializer   serializer for encrypt
+     * @param string             $separator    character used to separate two 64-bit parts of serialized data. It is used only when
+     *                                         encoded parts are shorter than max serialized length and $serializer->isFixedLength() is false.
+     * @param bool               $formatUuid   If true and $serializer is fixed length then encrypt output is formatted as UUID.
+     *                                         It will not follow any specific version though (0-f is possible).
      */
     public function __construct(
         #[\SensitiveParameter]

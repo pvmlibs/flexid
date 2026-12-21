@@ -34,38 +34,15 @@ abstract class EncryptedIdAbstract implements Castable, \JsonSerializable
 
     protected static function getIdHandler(): array
     {
+        // NOTE: BaseSerializer works without any extensions. You can use CustomSerializer for shorter outputs (requires BcMath, GMP or Flexid_utils extension).
         static $class = null; // resolve only once
         $class ??= [
             // You can add more classes for e.g. key rotation scenario, it will try from the first one
             // However when key or configuration will change, all stored id on 3rd party will be invalid.
-            // Example for encoding and short sign for concise output (here 8 chars). Note that HashSerializer
-            // will produce short output if id is also short, so timestamp-based id will be longer.
-//            new EncodedId(
-//                new HashSerializer(alphabet: config('id.alphabet'), minLength: 4),
-//                new Signer(
-//                    serializer: new CustomSerializer(),
-//                    hmac: new Pvmlibs\FlexId\HMAC\Sha256HMAC(config('id.secret_key')), // use SiphashHMAC for better performance
-//                    maxSignLength: 4,
-//                    onlyPositiveRange: true,
-//                ),
-//                null, // here you can optionally pass IdGeneratorContract if you want to generate id from app
-//            ),            
-            // Example for encrypted (64-bit block, 128-bit key) and signed id (64-bit) for better confidentiality (but longer output, here ~26 chars)
-            // Use also CustomSerializer for possibly shorter and safe outputs (requires BcMath, GMP or Flexid_utils extension).
-            new EncryptedId(
-                new \Pvmlibs\FlexId\Encrypters\Sparx64Encrypter(config('id.secret_key'), new BaseSerializer()),
-                new Signer( // optional but recommended, we can use the same key, sign will use hkdf key derivation
-                    serializer: new BaseSerializer(),
-                    hmac: new Pvmlibs\FlexId\HMAC\Sha256HMAC( // use SiphashHMAC for better performance
-                            base64EncodedKey: config('id.secret_key'),
-                            hkdfInfo: 'mac for encrypted id',
-                            hkdfSalt: config('id.hkdf_salt'),   // optional but makes hkdf much stronger
-                        )
-                ),
-                null, // here you can optionally pass IdGeneratorContract if you want to generate id from app
-            ),
-            // Example for encryption (128-bit block, 256-bit key) with build-in sign (64 bit) (up to 26 chars with Alphabets::BASE32_SAFE_ALPHABET).
-            // See also Sparx128TurboEncrypter for maximum performance.
+            // Pick one of the following:
+            
+            // Example for encrypted ID (128-bit block, 256-bit key) with build-in sign (64 bit) (up to 26 chars with Alphabets::BASE32_SAFE_ALPHABET).
+            // Recommended as default choice. See also Sparx128TurboEncrypter for maximum performance.
             new EncryptedId(
                 new \Pvmlibs\FlexId\Encrypters\Sparx128Encrypter(
                     base64secret: config('id.secret_key'),
@@ -77,8 +54,31 @@ abstract class EncryptedIdAbstract implements Castable, \JsonSerializable
                     serializer: new BaseSerializer(),
                 );
                 null, // id have already a sign, but you can add additional sign
-                null, // here you can optionally pass IdGeneratorContract if you want to generate id from app
-            ),            
+                new FlexIdGenerator(new RandomWorkerResolver()), // optionally, for generating new ID from app (leave if you use autoincrement ID)
+            ),  
+                      
+            // For shorter ID you can use encryption with 64-bit block, 128-bit key (11-13 chars + optional sign).
+            // Sign is optional, can be as short as 1 char. Short sign acts more like CRC.
+            new EncryptedId(
+                new \Pvmlibs\FlexId\Encrypters\Sparx64Encrypter(config('id.secret_key'), new BaseSerializer()),
+                new Signer( // optional but recommended, we can use the same key, sign will use hkdf key derivation
+                    serializer: new BaseSerializer(),
+                    hmac: new Pvmlibs\FlexId\HMAC\Sha256HMAC( // use SiphashHMAC for better performance
+                            base64EncodedKey: config('id.secret_key'),
+                            hkdfInfo: 'mac for encrypted id',
+                            hkdfSalt: config('id.hkdf_salt'),   // optional but makes hkdf much stronger
+                        )
+                ),
+                new FlexIdGenerator(new RandomWorkerResolver()), // optionally, for generating new ID from app (leave if you use autoincrement ID)
+            ),
+            
+            // For shortest ID use EncodedId with HashSerializer. It's not easy decodable for others, but it's also not as secure
+            // as encryption. Works best with autoincrement ID for short output.
+            new EncodedId(
+                new HashSerializer(alphabet: config('id.alphabet'), minLength: 4),
+                null, // not using sign (but we can)
+                null, // use ID from DB, generator not needed
+            ),
         ];
         return $class;
     }
@@ -182,7 +182,7 @@ Route::get('/getmodel/{foo}', function (ModelFoo $foo) {
 ```
 
 6. Optionally, you can use package barryvdh/laravel-ide-helper, which can generate mixins with properties types for models.
-For custom object casts you need to add own hook:
+This is helpful for static analyzers and IDE. For custom object casts you need to add own hook:
 ```php
 class CustomCastsModelHook implements ModelHookInterface
    {
@@ -211,4 +211,12 @@ And add it to ide-helper.php:
     'model_hooks' => [
         CustomCastsModelHook::class,
     ],
+```
+
+7. Generating new id for model from app
+If we defined id generator in EncryptedIdAbstract, we can generate id for model:
+```php
+$model = new ModelFoo();
+$model->id = IdTypeFoo::generate(); // instance of IdTypeFoo
+//...
 ```

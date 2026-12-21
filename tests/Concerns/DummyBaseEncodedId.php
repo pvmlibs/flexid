@@ -6,8 +6,10 @@ namespace Tests\Concerns;
 
 use Pvmlibs\FlexId\Concerns\HasIdHandler;
 use Pvmlibs\FlexId\Contracts\IdHandlerContract;
+use Pvmlibs\FlexId\FlexIdGenerator;
 use Pvmlibs\FlexId\HMAC\Sha256HMAC;
 use Pvmlibs\FlexId\IdHandlers\EncodedId;
+use Pvmlibs\FlexId\Resolvers\RandomWorkerResolver;
 use Pvmlibs\FlexId\Serializers\BaseSerializer;
 use Pvmlibs\FlexId\Serializers\HashSerializer;
 use Pvmlibs\FlexId\Signers\Signer;
@@ -32,6 +34,7 @@ abstract class DummyBaseEncodedId
                     serializer: new BaseSerializer(),
                     hmac: new Sha256HMAC(KeyGen::generate()),
                 ),
+                new FlexIdGenerator(new RandomWorkerResolver()),
             ),
         ];
 

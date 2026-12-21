@@ -5,13 +5,13 @@
 
 Features:
 - Generate unique ID on one or multiple nodes/processes. Workers management is included for efficient ID pool usage
-- generated ID lifespan ranges from 292 to 292271 years
-- Encode integer ID for shorter strings/obfuscate it with custom alphabet e.g. xzRYLSKxJH
-- Encrypt integer ID when need to publish it and want to safely hide the real value. Public ID can be also exported to UUID
+- Generated ID lifespan ranges from 292 to 292271 years
+- Encrypt integer ID when need to publish it and want to safely hide the real value.
 - Sign ID for integrity and authenticity, preventing tampering, enumeration and misuse (so e.g. user id cannot be used as invoice id)
-- generate short, unpredictable strings from id
-- superfast, see [Benchmarks](docs/Benchmarks.md)
-- example integration with [Laravel](docs/LaravelIntegration.md)
+- Encode ID to short, unpredictable strings (like 123456 -> ZMqf)
+- Use custom alphabet for encrypt/encode ID (for e.g. lower risk of creating random words)
+- Superfast, see [Benchmarks](docs/Benchmarks.md)
+- Example integration with [Laravel](docs/LaravelIntegration.md)
 
 Included tools (serializers, encrypters, signers) can also work with external ID, including ordinary autoincrement ID.
 They try to solve common problem with exposing internal ID from database with public interfaces. Usually applications
@@ -186,7 +186,7 @@ $encrypterTurbo = new \Pvmlibs\FlexId\Encrypters\Sparx128TurboEncrypter(
 );
 $encrypterTurbo->encrypt(123456); // zLF5bd5P42sppyEyVgGsi9
 
-// encrypt to UUID
+// encrypt to UUID. This will format UUID, but it's not any specific version (can be 0-f), so use it with caution
 $encrypterTurbo = new \Pvmlibs\FlexId\Encrypters\Sparx128TurboEncrypter(
     base64secret: $secret,
     alphabet: '0123456789abcdef',
